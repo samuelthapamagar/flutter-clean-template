@@ -1,0 +1,1 @@
+enum EnvironmentType { production, development }

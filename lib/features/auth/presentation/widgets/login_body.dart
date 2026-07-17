@@ -101,9 +101,11 @@ class _LoginBodyState extends State<LoginBody> {
                           label: 'Sign In',
                           onTap: () {
                             debugPrint("Current flavor: $appFlavor");
-                            if (_formKey.currentState!.validate()) {
-                              context.router.replaceAll([DashboardRoute()]);
-                            }
+
+                            context.router.replaceAll([DashboardRoute()]);
+                            // if (_formKey.currentState!.validate()) {
+                            //   context.router.replaceAll([DashboardRoute()]);
+                            // }
                           },
                         ),
                       ),

@@ -1,7 +1,7 @@
 class DatabaseConstants {
   DatabaseConstants._();
 
-  static const String boxName = 'KHATA_DATABASE_BOX';
+  static const String boxName = 'APP_DATABASE_BOX';
   static const String themeMode = 'THEME_MODE';
   static const String accessToken = 'ACCESS_TOKEN';
   static const String refreshToken = 'REFRESH_TOKEN';

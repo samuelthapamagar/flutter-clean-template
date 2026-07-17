@@ -140,9 +140,44 @@ Translations live in `assets/translations/` as JSON (e.g. `en.json`, `ne.json`).
 
 ## 🎨 Using This Template for Your App
 
-- Rename the package/app id (the [change_app_package_name](https://pub.dev/packages/change_app_package_name) package makes this painless), update `name` and `description` in `pubspec.yaml`, and fix imports.
+### 1. Rename the Dart package
+
+1. Change `name:` in `pubspec.yaml` (e.g. `my_app`).
+2. Rewrite every import — search and replace `package:flutter_clean_template/` → `package:my_app/` across the repo (including generated `*.g.dart` / `*.config.dart` files, or regenerate them in the next step).
+3. Re-resolve and regenerate:
+
+   ```bash
+   flutter pub get
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+
+### 2. Change the app display name
+
+The visible app name is defined once per flavor on each platform:
+
+| Where | File | What to edit |
+| --- | --- | --- |
+| Android | `android/app/build.gradle.kts` | `manifestPlaceholders["appName"]` inside each `productFlavors` block — `AndroidManifest.xml` reads it via `android:label="${appName}"` |
+| iOS | `ios/Runner.xcodeproj/project.pbxproj` | The user-defined `FLAVOR_APP_NAME` build setting per configuration — `Info.plist` reads it for `CFBundleDisplayName` / `CFBundleName`. In Xcode: Runner target → Build Settings → User-Defined → `FLAVOR_APP_NAME`. Values with spaces must be quoted (`FLAVOR_APP_NAME = "My App";`) |
+| In-app | `lib/core/constants/locale_keys.dart` | `LocaleKeys.appName` (used by UI text) |
+| macOS | `macos/Runner/Configs/AppInfo.xcconfig` | `PRODUCT_NAME` |
+| Web | `web/manifest.json`, `web/index.html` | `name` / `short_name` and the `<title>` tag |
+| Linux | `linux/CMakeLists.txt`, `linux/runner/my_application.cc` | `BINARY_NAME` and the window/header-bar title |
+
+### 3. Change the application / bundle ID
+
+The template ships with `com.example.flutter.clean` everywhere. Either use the [change_app_package_name](https://pub.dev/packages/change_app_package_name) package, or by hand:
+
+- **Android**: `applicationId` in `android/app/build.gradle.kts` (flavors append `.dev` / `.stg` automatically), and move `MainActivity.kt` to a directory matching the new package.
+- **iOS**: `PRODUCT_BUNDLE_IDENTIFIER` per configuration (Xcode → Runner target → Signing & Capabilities, or edit `project.pbxproj`).
+- **macOS**: `PRODUCT_BUNDLE_IDENTIFIER` in `macos/Runner/Configs/AppInfo.xcconfig`.
+- **Linux**: `APPLICATION_ID` in `linux/CMakeLists.txt`.
+
+### 4. Finish up
+
+- Update `description` in `pubspec.yaml`.
 - Replace the launcher icon at `assets/icons/app_logo.png` and run `dart run flutter_launcher_icons`.
-- Update flavor display names in `android/app/build.gradle.kts` and the iOS scheme configuration.
+- Point `BASE_URL` in `.env.dev` / `.env.prod` at your API.
 - Delete or repurpose the example features (`home`, `auth`) to fit your product.
 
 ## 📄 License

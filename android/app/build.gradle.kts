@@ -81,27 +81,6 @@ android {
             applicationIdSuffix = ""
         }
     }
-
-// for Groovy(old)
-//    productFlavors {
-//        development {
-//            dimension = "default"
-//            manifestPlaceholders = [appName: "[DEV] Khata"]
-//            applicationIdSuffix = ".dev"
-//        }
-//
-//        staging {
-//            dimension = "default"
-//            manifestPlaceholders = [appName: "[STG] Khata"]
-//            applicationIdSuffix = ".stg"
-//        }
-//
-//        production {
-//            dimension = "default"
-//            manifestPlaceholders = [appName: "Khata"]
-//            applicationIdSuffix = ""
-//        }
-//    }
 }
 
 flutter {

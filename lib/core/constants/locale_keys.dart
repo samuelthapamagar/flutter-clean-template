@@ -1,6 +1,6 @@
 class LocaleKeys {
   LocaleKeys._();
-  static String appName = "Khata";
+  static String appName = "Flutter app";
   static String routeNotFound = "routeNotFound";
   static String loading = "loading";
   static String unexpectedErrorOccured = "unexpectedErrorOccured";

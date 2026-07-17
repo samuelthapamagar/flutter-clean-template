@@ -68,12 +68,12 @@ class _LoginBodyState extends State<LoginBody> {
                   16.verticalSpace,
                   AppTextField(
                     controller: _idController,
-                    title: 'Client ID',
-                    hintText: 'Enter ID',
+                    title: 'Password',
+                    hintText: 'Enter your password',
                     // keyboardType: TextInputType.number,
                     validator: (_) {
                       if (_idController.text.isEmpty) {
-                        return 'Please enter client id';
+                        return 'Please enter your password';
                       }
                       return null;
                     },
@@ -102,15 +102,7 @@ class _LoginBodyState extends State<LoginBody> {
                           onTap: () {
                             debugPrint("Current flavor: $appFlavor");
                             if (_formKey.currentState!.validate()) {
-                              // context.router.push(
-                              //   EnterPasswordRoute(
-                              //     loginParam: LoginParam(
-                              //       clientId: _idController.text.trim(),
-                              //       password: '',
-                              //       phone: _phoneNumberController.text.trim(),
-                              //     ),
-                              //   ),
-                              // );
+                              context.router.replaceAll([DashboardRoute()]);
                             }
                           },
                         ),

@@ -106,10 +106,10 @@ class _DashboardBodyState extends State<DashboardBody> {
   }
 
   List<AppBarTitle> appBarTitles = [
-    AppBarTitle(title: 'Portfolio', index: 0),
-    AppBarTitle(title: 'Watchlist', index: 1),
-    AppBarTitle(title: 'Market', index: 2),
-    AppBarTitle(title: 'Statements', index: 3),
-    AppBarTitle(title: 'Profile', index: 4),
+    AppBarTitle(title: 'Homepage', index: 0),
+    AppBarTitle(title: 'Page 2', index: 1),
+    AppBarTitle(title: 'Page 3', index: 2),
+    AppBarTitle(title: 'Page 4', index: 3),
+    AppBarTitle(title: 'Page 5', index: 4),
   ];
 }

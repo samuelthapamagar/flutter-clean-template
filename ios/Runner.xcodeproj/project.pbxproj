@@ -545,7 +545,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = Khata;
+				FLAVOR_APP_NAME = "Flutter app";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -644,7 +644,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Stg";
+				FLAVOR_APP_NAME = "Flutter app stg";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -740,7 +740,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = Khata;
+				FLAVOR_APP_NAME = "Flutter app";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -833,7 +833,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Stg";
+				FLAVOR_APP_NAME = "Flutter app stg";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -924,7 +924,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = Khata;
+				FLAVOR_APP_NAME = "Flutter app";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1015,7 +1015,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Stg";
+				FLAVOR_APP_NAME = "Flutter app stg";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1106,7 +1106,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Dev";
+				FLAVOR_APP_NAME = "Flutter app dev";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1290,7 +1290,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Dev";
+				FLAVOR_APP_NAME = "Flutter app dev";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1314,7 +1314,7 @@
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 5DLNTPWR7K;
 				ENABLE_BITCODE = NO;
-				FLAVOR_APP_NAME = "Khata Dev";
+				FLAVOR_APP_NAME = "Flutter app dev";
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

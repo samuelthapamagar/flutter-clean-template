@@ -56,7 +56,7 @@ class DatabaseService {
     return await _storage.read(key: DatabaseConstants.accessToken);
   }
 
-  Future<void> removeAccessToken() async {
+  Future<void> deleteAccessToken() async {
     await _storage.delete(key: DatabaseConstants.accessToken);
   }
 
@@ -95,7 +95,6 @@ class DatabaseService {
   }
 
   Future<void> saveLoginCredentials(LoginParam param) async {
-
     await _storage.write(
       key: DatabaseConstants.userPassword,
       value: param.password,
@@ -113,10 +112,7 @@ class DatabaseService {
     // print(clientId);
     // print(password);
     // print(phone);
-    return LoginParam(
-      password: password ?? '',
-      email: phone ?? '',
-    );
+    return LoginParam(password: password ?? '', email: phone ?? '');
   }
 
   Future<void> removeLoginCredentials() async {

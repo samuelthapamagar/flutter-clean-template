@@ -1,21 +1,25 @@
+import 'dart:async';
 import 'dart:io';
-
+import 'package:curl_logger_dio_interceptor/curl_logger_dio_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:flutter_clean_template/core/constants/environment_config.dart';
-import 'package:flutter_clean_template/core/database/database_service.dart';
-import 'package:flutter_clean_template/core/utils/app_imports.dart';
-
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../injectable/injectable.dart';
+import '../constants/environment_config.dart';
 import '../database/database_service.dart';
+import '../router/app_router.dart';
+import '../utils/log_util.dart';
+import '../widgets/flag_widget.dart';
+import 'api_constants.dart';
+import 'app_exception.dart';
 
 @lazySingleton
 class ApiHelper {
   static late final Dio _dio;
   static late String _baseUrl;
   static bool _isRefreshing = false;
-  static final List<Function> _pendingRequests = [];
+  static final List<Completer<String?>> _pendingRequests = [];
 
   static void initialize() {
     _baseUrl = EnvironmentConfig.baseUrl;
@@ -32,13 +36,7 @@ class ApiHelper {
     );
 
     if (kDebugMode) {
-      // dio.interceptors.add(
-      //   LogInterceptor(
-      //     requestBody: true,
-      //     responseBody: true,
-      //     logPrint: (obj) => Log.debug(obj),
-      //   ),
-      // );
+      dio.interceptors.add(CurlLoggerDioInterceptor(printOnSuccess: true));
     }
 
     // Add interceptor for token refresh
@@ -46,7 +44,7 @@ class ApiHelper {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           // Add token to every request
-          final token = await DatabaseService().getAccessToken();
+          final token = await getIt<DatabaseService>().getAccessToken();
           if (token != null && token.isNotEmpty) {
             options.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
           }
@@ -55,16 +53,31 @@ class ApiHelper {
         onError: (error, handler) async {
           // Check if error is 401 (Unauthorized)
           if (error.response?.statusCode == 401) {
-            // Try to refresh token
+            final requestOptions = error.requestOptions;
+
+            // This request was already retried once with a fresh token and
+            // still got a 401 — don't refresh again, avoid an infinite loop.
+            if (requestOptions.extra['retried'] == true) {
+              handler.next(error);
+              return;
+            }
+
             try {
               if (_isRefreshing) {
-                // If already refreshing, queue this request
-                await Future.delayed(const Duration(milliseconds: 100));
-                // Retry after refresh completes
-                final token = await DatabaseService().getAccessToken();
-                error.requestOptions.headers[HttpHeaders.authorizationHeader] =
+                // Already refreshing: wait for it to finish instead of
+                // guessing with a fixed delay.
+                final completer = Completer<String?>();
+                _pendingRequests.add(completer);
+                final token = await completer.future;
+
+                if (token == null) {
+                  return handler.reject(error);
+                }
+
+                requestOptions.extra['retried'] = true;
+                requestOptions.headers[HttpHeaders.authorizationHeader] =
                     'Bearer $token';
-                final response = await dio.fetch(error.requestOptions);
+                final response = await dio.fetch(requestOptions);
                 return handler.resolve(response);
               }
 
@@ -75,30 +88,38 @@ class ApiHelper {
 
               if (newAccessToken != null) {
                 // Save new token
-                await DatabaseService().saveAccessToken(newAccessToken);
-
-                // Retry the failed request with new token
-                error.requestOptions.headers[HttpHeaders.authorizationHeader] =
-                    'Bearer $newAccessToken';
-
-                final response = await dio.fetch(error.requestOptions);
+                await getIt<DatabaseService>().saveAccessToken(newAccessToken);
                 _isRefreshing = false;
 
-                // Execute pending requests
-                for (var callback in _pendingRequests) {
-                  callback();
+                // Release queued requests with the new token
+                for (final completer in _pendingRequests) {
+                  completer.complete(newAccessToken);
                 }
                 _pendingRequests.clear();
+
+                // Retry the failed request with new token
+                requestOptions.extra['retried'] = true;
+                requestOptions.headers[HttpHeaders.authorizationHeader] =
+                    'Bearer $newAccessToken';
+                final response = await dio.fetch(requestOptions);
 
                 return handler.resolve(response);
               } else {
                 // Refresh failed, clear tokens and throw error
                 _isRefreshing = false;
+                for (final completer in _pendingRequests) {
+                  completer.complete(null);
+                }
+                _pendingRequests.clear();
                 await _handleRefreshFailure();
                 return handler.reject(error);
               }
             } catch (e) {
               _isRefreshing = false;
+              for (final completer in _pendingRequests) {
+                completer.complete(null);
+              }
+              _pendingRequests.clear();
               await _handleRefreshFailure();
               return handler.reject(error);
             }
@@ -113,7 +134,7 @@ class ApiHelper {
 
   static Future<String?> _refreshToken() async {
     try {
-      final refreshToken = await DatabaseService().getRefreshToken();
+      final refreshToken = await getIt<DatabaseService>().getRefreshToken();
 
       if (refreshToken == null || refreshToken.isEmpty) {
         return null;
@@ -140,7 +161,7 @@ class ApiHelper {
         // If your API also returns a new refresh token, save it
         if (response.data.containsKey('refresh')) {
           final newRefreshToken = response.data['refresh'];
-          await DatabaseService().saveRefreshToken(newRefreshToken);
+          await getIt<DatabaseService>().saveRefreshToken(newRefreshToken);
         }
 
         return newAccessToken;
@@ -155,8 +176,8 @@ class ApiHelper {
 
   static Future<void> _handleRefreshFailure() async {
     // Clear tokens
-    await DatabaseService().removeAccessToken();
-    await DatabaseService().deleteRefreshToken();
+    await getIt<DatabaseService>().deleteAccessToken();
+    await getIt<DatabaseService>().deleteRefreshToken();
     getIt<AuthCubit>().resetFeatureCubits();
     FlagWidget.error('Session expired. Please login again.');
     // Navigate to login screen
@@ -185,15 +206,11 @@ class ApiHelper {
       if (response.data == null) {
         throw AppException.emptyResponse();
       }
-      // print(response.requestOptions.queryParameters);
-      // print(response);
+
       return response;
     } on DioException catch (dioException) {
-      print(dioException.requestOptions);
-      print(dioException.response);
       throw AppException.fromDioError(dioException);
     } catch (e) {
-      print(e);
       throw AppException.otherException(e);
     }
   }

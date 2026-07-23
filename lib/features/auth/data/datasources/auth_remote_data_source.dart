@@ -28,7 +28,7 @@ class UserRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<dynamic> logout() async {
-    await getIt<DatabaseService>().removeAccessToken();
+    await getIt<DatabaseService>().deleteAccessToken();
 
     // getIt<HoldingsCubit>().reset();
     // getIt<PositionsCubit>().reset();

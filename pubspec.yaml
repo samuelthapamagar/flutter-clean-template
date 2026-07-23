@@ -44,6 +44,7 @@ dependencies:
 
 # Api Connection
   dio: ^5.9.2
+  curl_logger_dio_interceptor: ^1.0.1
 
 # Functional Programming
   dartz: ^0.10.1

@@ -37,11 +37,13 @@ class EntryPoint {
     //Initialize localization
     await EasyLocalization.ensureInitialized();
 
+    await ScreenUtil.ensureScreenSize();
+
+    //initialize before ApiHelper because api helper uses database services.
+    await DatabaseService.init();
+
     //Initialize api service
     ApiHelper.initialize();
-
-    await ScreenUtil.ensureScreenSize();
-    await DatabaseService.init();
 
     runApp(const LocalizationWrapper(child: MyApp()));
   }

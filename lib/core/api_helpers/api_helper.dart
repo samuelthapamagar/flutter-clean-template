@@ -62,66 +62,63 @@ class ApiHelper {
               return;
             }
 
-            try {
-              if (_isRefreshing) {
-                // Already refreshing: wait for it to finish instead of
-                // guessing with a fixed delay.
-                final completer = Completer<String?>();
-                _pendingRequests.add(completer);
-                final token = await completer.future;
+            String? token;
 
-                if (token == null) {
-                  return handler.reject(error);
-                }
-
-                requestOptions.extra['retried'] = true;
-                requestOptions.headers[HttpHeaders.authorizationHeader] =
-                    'Bearer $token';
-                final response = await dio.fetch(requestOptions);
-                return handler.resolve(response);
-              }
-
+            if (_isRefreshing) {
+              // Already refreshing: wait for it to finish instead of
+              // guessing with a fixed delay.
+              final completer = Completer<String?>();
+              _pendingRequests.add(completer);
+              token = await completer.future;
+            } else {
               _isRefreshing = true;
 
-              // Refresh the token
-              final newAccessToken = await _refreshToken();
-
-              if (newAccessToken != null) {
-                // Save new token
-                await getIt<DatabaseService>().saveAccessToken(newAccessToken);
-                _isRefreshing = false;
-
-                // Release queued requests with the new token
-                for (final completer in _pendingRequests) {
-                  completer.complete(newAccessToken);
+              try {
+                // Refresh the token
+                final newAccessToken = await _refreshToken();
+                if (newAccessToken != null) {
+                  // Save new token
+                  await getIt<DatabaseService>().saveAccessToken(
+                    newAccessToken,
+                  );
+                  token = newAccessToken;
                 }
-                _pendingRequests.clear();
-
-                // Retry the failed request with new token
-                requestOptions.extra['retried'] = true;
-                requestOptions.headers[HttpHeaders.authorizationHeader] =
-                    'Bearer $newAccessToken';
-                final response = await dio.fetch(requestOptions);
-
-                return handler.resolve(response);
-              } else {
-                // Refresh failed, clear tokens and throw error
-                _isRefreshing = false;
-                for (final completer in _pendingRequests) {
-                  completer.complete(null);
-                }
-                _pendingRequests.clear();
-                await _handleRefreshFailure();
-                return handler.reject(error);
+              } catch (e) {
+                token = null;
               }
-            } catch (e) {
+
               _isRefreshing = false;
+
+              // Release queued requests with the new token (or null on failure)
               for (final completer in _pendingRequests) {
-                completer.complete(null);
+                completer.complete(token);
               }
               _pendingRequests.clear();
-              await _handleRefreshFailure();
+
+              if (token == null) {
+                // Refresh failed, clear tokens and force re-login. Only the
+                // request that performed the refresh reports this — the
+                // requests it was waiting on just reject below.
+                await _handleRefreshFailure();
+              }
+            }
+
+            if (token == null) {
               return handler.reject(error);
+            }
+
+            // Retry the original request with the fresh token. This runs
+            // outside the refresh try/catch above: a failure here is the
+            // retried request's own error (timeout, 500, etc.), not a
+            // refresh failure, and must not force a logout.
+            try {
+              requestOptions.extra['retried'] = true;
+              requestOptions.headers[HttpHeaders.authorizationHeader] =
+                  'Bearer $token';
+              final response = await dio.fetch(requestOptions);
+              return handler.resolve(response);
+            } on DioException catch (retryError) {
+              return handler.next(retryError);
             }
           }
           handler.next(error);

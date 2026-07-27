@@ -113,7 +113,7 @@ class NavBarCubit extends Cubit<int> {
     if (tab < tabs.length) {
       emit(tab);
     } else {
-      print('Tab does not exists');
+      Log.error('Tab does not exists');
     }
   }
 

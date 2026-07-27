@@ -169,7 +169,7 @@ class ApiHelper {
 
       return null;
     } catch (e) {
-      print('Token refresh error: $e');
+      Log.error('Token refresh error: $e');
       return null;
     }
   }
@@ -291,15 +291,13 @@ class ApiHelper {
               },
         ),
       );
-      print(response);
+      Log.debug(response);
       return response;
     } on DioException catch (dioException) {
-      print('error');
-      print(dioException.response);
+      Log.error(dioException.response);
       throw AppException.fromDioError(dioException);
     } catch (e) {
-      print('error');
-      print(e.toString());
+      Log.error(e.toString());
       throw AppException.otherException(e);
     }
   }
